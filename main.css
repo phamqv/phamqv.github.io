@@ -21,6 +21,7 @@
    17. Site tools:
          back-to-top button ............................. "Back to top"
          publications search box and filters ............ "Publications: magnifier"
+         publications Selected / Full List switch ....... "Selected / Full List switch"
          site-wide search bar ........................... "Site search (tcd.ie style)"
    18. Dark mode (keep this section last) ............... "===== Dark mode"
    ===================================================================== */
@@ -815,9 +816,9 @@ div#member p{
 	display: none;
 }
 
-/* Highlight a paper title or project that has no link yet:
-   {{<span class="hl">}}Paper title{{</span>}}  (marker-pen style, not blue, so it is not mistaken for a link) */
-.news .hl {
+/* Highlight a key phrase, or a title that has no link yet, on any page:
+   {{<span class="hl">}}collective intelligence and network AI{{</span>}}  (marker-pen style, not blue, so it is not mistaken for a link) */
+.hl {
 	background: linear-gradient(transparent 55%, #fff5b1 55%);
 	-webkit-box-decoration-break: clone;
 	box-decoration-break: clone;
@@ -1382,6 +1383,38 @@ div#layout-content-container {
 	.pubcount { margin-left: 0; width: 100%; }
 }
 
+/* ---------- Publications: Selected / Full List switch ----------
+   Shown only when some papers are marked {{<span class="sel"></span>}} in publication.jemdoc.
+   publication.html#all opens the full list. */
+.pubview {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 28px;
+	margin: -0.6em 0 1.2em;
+	border-bottom: 1px solid #e1e4e8;
+}
+.pubview button {
+	margin-bottom: -1px;
+	padding: 4px 1px 8px;
+	border: 0;
+	border-bottom: 3px solid transparent;
+	background: none;
+	color: #586069;
+	font: inherit;
+	font-size: 17px;
+	cursor: pointer;
+}
+.pubview button:hover { color: #0366d6; }
+.pubview button.on {
+	color: #24292e;
+	border-bottom-color: #0366d6;
+}
+.pubview button:focus-visible { outline: 2px solid #0366d6; outline-offset: 2px; }
+.pubview.searching { opacity: 0.55; }    /* a search always covers the full list */
+/* Selected list: normal space above each topic heading (cancels jemdoc's h2:first-child pull-up) */
+#layout-content .pubsel h2:first-child { margin-top: 0.83em; }
+@media print { .pubview { display: none; } }
+
 /* ---------- Site search (tcd.ie style): magnifier button + drop-down search bar ---------- */
 .ss-open-btn {
 	position: fixed;
@@ -1644,7 +1677,8 @@ html[data-theme="dark"] div#footer a { color: #58a6ff; }
 /* ---------- News, bio, toggles ---------- */
 html[data-theme="dark"] .news li { border-bottom-color: #21262d; }
 html[data-theme="dark"] .news .date { color: #8b949e; }
-html[data-theme="dark"] .news .hl { color: #58a6ff; }
+html[data-theme="dark"] .title { color: #58a6ff; }
+html[data-theme="dark"] .hl { background: linear-gradient(transparent 55%, #5c4413 55%); color: #f0f6fc; }
 html[data-theme="dark"] summary { color: #58a6ff; }
 html[data-theme="dark"] .term {
 	background: #161b22;
@@ -1688,6 +1722,11 @@ html[data-theme="dark"] .ss-open-btn { color: #58a6ff; }
 html[data-theme="dark"] .ss-open-btn.narrow { background: #161b22; }
 html[data-theme="dark"] .pubcount,
 html[data-theme="dark"] .topic-label { color: #8b949e; }
+
+html[data-theme="dark"] .pubview { border-bottom-color: #30363d; }
+html[data-theme="dark"] .pubview button { color: #8b949e; }
+html[data-theme="dark"] .pubview button:hover { color: #58a6ff; }
+html[data-theme="dark"] .pubview button.on { color: #e6edf3; border-bottom-color: #58a6ff; }
 
 /* ---------- Site search bar ---------- */
 html[data-theme="dark"] .ss-bar { background: #0d1117; border-bottom-color: #1f6feb; }

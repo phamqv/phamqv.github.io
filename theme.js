@@ -13,6 +13,7 @@
          magnifier next to the page title ................... "The search bar sits under"
          filtering and hiding empty headings ................ "function apply()"
          show / hide the search bar ......................... "Show / hide the search bar"
+         Selected / Full List switch ........................ "Selected / Full list switch"
     6. Site-wide search (tcd.ie style) ..................... "Site search, in the style"
          magnifier button ................................... "----- The button -----"
          where the button sits (desktop / mobile) ........... "function anchor()"
@@ -24,13 +25,14 @@
          keyboard: arrows, Page Up/Down, Esc, "/" ........... "anywhere to open the search"
    ===================================================================== */
 
-/* theme.js version 2026-10-15d (auto / light / dark mode) */
+/* theme.js version 2026-12-08 (selected / full publications) */
 /* Classic look only (no Trinity style, no switch button).
    Helpers used by the pages:
    - live counts in toggles, e.g. "Show <span class="count"></span> publications"
    - hover names for icon-only profile links
    - a back-to-top button
-   - on the publications page: a search box and Journals/Conferences/Books & Chapters filters
+   - on the publications page: a search box, Journals/Conferences/Books & Chapters filters,
+     and a Selected / Full List switch
    - a site-wide search: a magnifier beside the menu opens a search bar (tcd.ie style)
    - colour mode: an Auto / Light / Dark switch in the footer (Auto follows the computer's setting) */
 
@@ -188,10 +190,11 @@ document.addEventListener('DOMContentLoaded', function () {
 		var thisYear = new Date().getFullYear();
 		for (var s = 0; s < sections.length; s++) {
 			var nodes = sections[s].querySelectorAll('h2, h3, li');
-			var secYear = null, type = 'other';
+			var secYear = null, type = 'other', h2 = '';
 			for (var n = 0; n < nodes.length; n++) {
 				var el = nodes[n];
 				if (el.tagName === 'H2') {
+					h2 = el.textContent.trim();
 					var m = el.textContent.match(/^\s*(\d{4})/);
 					var multi = /before|earlier/i.test(el.textContent);
 					secYear = m && !multi ? +m[1] : null;
@@ -207,12 +210,18 @@ document.addEventListener('DOMContentLoaded', function () {
 							if (+ys[k] <= thisYear + 1) { year = +ys[k]; break; }
 						}
 					}
-					items.push({ li: el, type: type, year: year, text: el.textContent.toLowerCase() });
+					var selTag = el.querySelector('.sel');
+					items.push({ li: el, type: type, year: year, h2: h2, sel: !!selTag, text: el.textContent.toLowerCase(),
+						// one or more topics, separated by ";" e.g. data-topic="Federated Learning; Machine Unlearning"
+						topics: selTag ? (selTag.getAttribute('data-topic') || '').split(';').map(function (x) { return x.trim(); }).filter(Boolean) : [],
+						group: type === 'book' ? (/chapter/i.test(h2) ? 'chapter' : 'book') : type });
 				}
 			}
 		}
 		var papers = items.filter(function (it) { return it.type !== 'other'; });
 		if (!papers.length) return;
+		// Papers marked {{<span class="sel"></span>}} make up the "Selected" view.
+		var hasSel = items.some(function (it) { return it.sel; });
 
 		var box = document.createElement('div');
 		box.className = 'pubtools';
@@ -251,14 +260,138 @@ document.addEventListener('DOMContentLoaded', function () {
 			sections[0].parentNode.insertBefore(box, sections[0]);
 		}
 
+		// ----- Selected / Full list switch (only if some papers are marked .sel) -----
+		// Opens on Selected. publication.html#all, or a "Jump to" link such as #y2025,
+		// opens the full list.
+		function wantAll() {
+			var h = window.location.hash.slice(1);
+			if (/^all\b/i.test(h)) return true;
+			var el = null;
+			try { el = h && document.getElementById(decodeURIComponent(h)); } catch (err) {}
+			return !!(el && el.closest && el.closest('div.pubs'));
+		}
+		var view = null;
+		if (hasSel) {
+			view = document.createElement('div');
+			view.className = 'pubview';
+			view.setAttribute('role', 'group');
+			view.setAttribute('aria-label', 'Which publications to show');
+			view.innerHTML =
+				'<button type="button" data-view="sel">Selected Publications</button>' +
+				'<button type="button" data-view="all">Full Publications</button>';
+			box.parentNode.insertBefore(view, box);
+		}
+		var jump = document.querySelector('.jump');   // the "Jump to:" line: shown with the Full List only
+
+		// Build the "Jump to:" line from the == headings, so a new section (e.g. == 2027) is added by itself.
+		// A section without an id gets one: == 2027 -> #y2027, == Book Chapters -> #book-chapters.
+		if (jump) {
+			var links = [];
+			for (var js = 0; js < sections.length; js++) {
+				var heads = sections[js].querySelectorAll('h2');
+				for (var jh = 0; jh < heads.length; jh++) {
+					var label = heads[jh].textContent.replace(/\s+/g, ' ').trim();
+					if (!label) continue;
+					var target = jh === 0 ? sections[js] : heads[jh];   // first heading: link to its section
+					if (!target.id) {
+						var yr = label.match(/^(\d{4})/);
+						var slug = yr ? 'y' + yr[1] : label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+						if (slug && !document.getElementById(slug)) target.id = slug;
+					}
+					if (target.id) links.push({ id: target.id, label: label });
+				}
+			}
+			if (links.length) {
+				jump.textContent = 'Jump to: ';
+				links.forEach(function (l, i) {
+					if (i) jump.appendChild(document.createTextNode(' | '));
+					var a = document.createElement('a');
+					a.href = '#' + l.id;
+					a.textContent = l.label;
+					jump.appendChild(a);
+				});
+			}
+		}
+
+		// The Selected view is its own list, grouped by topic instead of by year
+		// (newest first in each group, as in the full list).
+		// Topic of a paper: {{<span class="sel" data-topic="Machine Unlearning"></span>}} in publication.jemdoc;
+		// for two topics: data-topic="Federated Learning; Machine Unlearning" (the paper is listed under both).
+		// Order of the topic headings (a topic not listed here comes after these, in page order):
+		var SEL_TOPICS = ['Machine Unlearning', 'Federated Learning & Multi-Agent Systems', 'Edge Computing', 'Network AI & Security'];
+		var selBox = null, selGroups = [];
+		if (hasSel) {
+			var chosen = items.filter(function (it) { return it.sel; });
+			var order = [];   // [heading, papers]
+			function addGroup(name, its) { if (its.length) order.push([name, its]); }
+			// Books first (books without a topic)
+			function has(it, tp) { return it.topics.some(function (x) { return x.toLowerCase() === tp.toLowerCase(); }); }
+			addGroup('Books', chosen.filter(function (it) { return !it.topics.length && it.group === 'book'; }));
+			// then the topics, in the order above, then any other topic used
+			var topics = SEL_TOPICS.slice();
+			chosen.forEach(function (it) {
+				it.topics.forEach(function (tp) {
+					if (topics.map(function (x) { return x.toLowerCase(); }).indexOf(tp.toLowerCase()) < 0) topics.push(tp);
+				});
+			});
+			topics.forEach(function (tp) {
+				addGroup(tp, chosen.filter(function (it) { return has(it, tp); }));
+			});
+			// selected papers without a topic
+			addGroup('Book Chapters', chosen.filter(function (it) { return !it.topics.length && it.group === 'chapter'; }));
+			addGroup('Other', chosen.filter(function (it) { return !it.topics.length && it.group !== 'book' && it.group !== 'chapter'; }));
+
+			selBox = document.createElement('div');
+			selBox.className = 'pubs pubsel';
+			order.forEach(function (g) {
+				var wrap = document.createElement('div');
+				var head = document.createElement('h2');
+				head.textContent = g[0];
+				var list = document.createElement('ol');
+				var copies = g[1].map(function (it) {
+					var copy = it.li.cloneNode(true);
+					copy.style.display = '';
+					list.appendChild(copy);
+					return { li: copy, type: it.type };
+				});
+				wrap.appendChild(head);
+				wrap.appendChild(list);
+				selBox.appendChild(wrap);
+				selGroups.push({ el: wrap, copies: copies });
+			});
+			sections[0].parentNode.insertBefore(selBox, sections[0]);
+		}
+
 		var input = box.querySelector('.pubsearch');
 		var count = box.querySelector('.pubcount');
-		var state = { q: '', type: 'all' };
+		var state = { q: '', type: 'all', sel: hasSel && !wantAll() };
 		var details = document.querySelectorAll('div.pubs details');
 		var wasOpen = [];
 		for (var d = 0; d < details.length; d++) wasOpen.push(details[d].open);
 
+		var tucked = [];   // things hidden together with an empty == heading (e.g. a book cover)
 		function apply() {
+			// Search text always looks through the full list.
+			var selOnly = state.sel && !state.q;
+			tucked.forEach(function (el) { el.style.display = ''; });
+			tucked = [];
+			if (selBox) selBox.style.display = selOnly ? '' : 'none';
+			if (selOnly) {
+				// Selected view: the topic list only (the Journals / Conferences / Books chips filter it)
+				selGroups.forEach(function (g) {
+					var any = false;
+					g.copies.forEach(function (c) {
+						var ok = state.type === 'all' || c.type === state.type;
+						c.li.style.display = ok ? '' : 'none';
+						if (ok) any = true;
+					});
+					g.el.style.display = any ? '' : 'none';
+				});
+				for (var s0 = 0; s0 < sections.length; s0++) sections[s0].style.display = 'none';
+				count.textContent = '';
+				syncView();
+				return;
+			}
 			var active = state.q || state.type !== 'all';
 			var words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
 			var shown = 0;
@@ -268,22 +401,74 @@ document.addEventListener('DOMContentLoaded', function () {
 				it.li.style.display = ok ? '' : 'none';
 				if (ok && it.type !== 'other') shown++;
 			});
-			// Hide headings and sections that have nothing left to show.
+			// Hide headings (== and ===) and sections that have nothing left to show.
 			for (var s = 0; s < sections.length; s++) {
-				var sec = sections[s], any = false;
-				var heads = sec.querySelectorAll('h3');
-				for (var h = 0; h < heads.length; h++) {
-					var list = heads[h].nextElementSibling;
-					while (list && list.tagName !== 'OL' && list.tagName !== 'H3') list = list.nextElementSibling;
-					var vis = list && list.tagName === 'OL' && hasVisible(list);
-					heads[h].style.display = !active || vis ? '' : 'none';
+				var sec = sections[s];
+				var seq = sec.querySelectorAll('h2, h3, ol > li');   // in page order
+				for (var i = 0; i < seq.length; i++) {
+					var rank = seq[i].tagName === 'H2' ? 2 : seq[i].tagName === 'H3' ? 3 : 0;
+					if (!rank) continue;
+					var vis = false;
+					for (var j = i + 1; j < seq.length; j++) {
+						var r = seq[j].tagName === 'H2' ? 2 : seq[j].tagName === 'H3' ? 3 : 0;
+						if (r && r <= rank) break;
+						if (!r && seq[j].style.display !== 'none') { vis = true; break; }
+					}
+					var hide = active && !vis;
+					seq[i].style.display = hide ? 'none' : '';
+					if (hide && rank === 2) {
+						// also hide what sits under it until the next == heading (cover images, notes)
+						for (var x = seq[i].nextElementSibling; x && x.tagName !== 'H2'; x = x.nextElementSibling) {
+							if (x.style.display !== 'none') { x.style.display = 'none'; tucked.push(x); }
+						}
+					}
 				}
-				any = hasVisible(sec);
-				sec.style.display = !active || any ? '' : 'none';
+				sec.style.display = !active || hasVisible(sec) ? '' : 'none';
 			}
 			// Open the "2023 and earlier" toggle while filtering, restore it after.
-			for (var d = 0; d < details.length; d++) details[d].open = active ? true : wasOpen[d];
+			for (var d = 0; d < details.length; d++) {
+				details[d].open = active ? true : wasOpen[d];
+				details[d].style.display = active && !hasVisible(details[d]) ? 'none' : '';
+			}
 			count.textContent = state.q ? shown + ' of ' + papers.length + ' papers' : '';   // only while there is search text
+			syncView();
+		}
+		function syncView() {
+			// Text for one view only: {{<div class="sel-only">}} ... {{</div>}} and {{<div class="full-only">}} ... {{</div>}}
+			var selView = !!view && state.sel;
+			var only = document.querySelectorAll('.sel-only, .full-only');
+			for (var o = 0; o < only.length; o++) {
+				var forSel = only[o].classList.contains('sel-only');
+				only[o].style.display = forSel === selView ? '' : 'none';
+			}
+			if (view) {
+				var bs = view.querySelectorAll('button');
+				for (var b = 0; b < bs.length; b++) {
+					var on = (bs[b].getAttribute('data-view') === 'sel') === state.sel;
+					bs[b].className = on ? 'on' : '';
+					bs[b].setAttribute('aria-pressed', on ? 'true' : 'false');
+				}
+				view.classList.toggle('searching', !!state.q);   // while searching, the full list is used
+				if (jump) jump.style.display = state.sel ? 'none' : '';
+			}
+		}
+		if (view) {
+			view.addEventListener('click', function (e) {
+				var b = e.target.closest('button');
+				if (!b) return;
+				state.sel = b.getAttribute('data-view') === 'sel';
+				// keep the choice in the address, so the full list can be linked or bookmarked
+				try { history.replaceState(null, '', state.sel ? window.location.pathname + window.location.search : '#all'); } catch (err) {}
+				apply();
+			});
+			window.addEventListener('hashchange', function () {
+				state.sel = !wantAll();
+				apply();
+				// the target may only now be visible, so scroll to it again
+				var h = window.location.hash.slice(1), el = null;
+				try { el = h && !/^all\b/i.test(h) && document.getElementById(decodeURIComponent(h)); } catch (err) {}
+				if (el) el.scrollIntoView();
+			});
 		}
 		function hasVisible(root) {
 			var lis = root.querySelectorAll('ol > li');
@@ -325,6 +510,12 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 
 		apply();
+		// A link such as publication.html#y2027: the id may have been added just now, so scroll to it.
+		if (window.location.hash && !/^#all\b/i.test(window.location.hash)) {
+			var startAt = null;
+			try { startAt = document.getElementById(decodeURIComponent(window.location.hash.slice(1))); } catch (err) {}
+			if (startAt) startAt.scrollIntoView();
+		}
 	})();
 
 	// ---------- Site search, in the style of tcd.ie ----------
@@ -468,7 +659,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		var blocks = null, loading = null, failed = [];
 		var thisUrl = window.location.origin + window.location.pathname;
 		function index(root, page) {
-			var drop = root.querySelectorAll('script, style, #footer, .pubtools');
+			var drop = root.querySelectorAll('script, style, #footer, .pubtools, .pubview, .pubsel');
 			for (var d = 0; d < drop.length; d++) drop[d].parentNode.removeChild(drop[d]);
 			var heading = '';
 			var els = root.querySelectorAll('h1, h2, h3, h4, p, li, td, dt, dd, summary');
@@ -526,7 +717,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			// Opens the page at the matching text (highlighted in Chrome, Edge and Safari).
 			var at = b.lower.indexOf(words[0]);
 			var piece = b.text.slice(at, at + Math.max(words[0].length, 40)).split(' ').slice(0, 6).join(' ').trim();
-			return b.page.href + '#:~:text=' + encodeURIComponent(piece).replace(/-/g, '%2D');
+			return b.page.href + '#all:~:text=' + encodeURIComponent(piece).replace(/-/g, '%2D');   // #all: open the full publication list
 		}
 
 		var active = -1, PER_PAGE = 20, page = 0, found = [], foundWords = [], warnHtml = '';
