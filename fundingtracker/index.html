@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COINLab | Funding Tracker</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Personal research funding dashboard for COINLab.">
+<link rel="stylesheet" href="style.css">
+<script src="data.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<header class="topbar"><div class="brand"><div class="brandmark" aria-hidden="true">C</div><div><div class="brandname">COINLab</div><div class="brand-sub">Research funding</div></div></div><div class="top-actions"><span class="private"><span class="private-dot"></span> Browser-local notes</span><button class="btn subtle" id="backupBtn">Backup</button><button class="btn primary" id="addBtn">＋ Add call</button></div></header>
+<main>
+<section class="intro"><div><p class="eyebrow">Dr Viet Quoc Pham · Trinity College Dublin</p><h1>Funding tracker</h1><p class="sub">Plan applications, review research fit and keep track of your shortlist.</p></div></section>
+<section class="summary" aria-label="Funding overview">
+ <button class="stat" id="statCalendar"><span>All opportunities</span><strong id="calendarCount">—</strong><small>Dated deadlines, rolling and TBA</small></button>
+ <button class="stat" id="statHigh"><span>High research fit</span><strong id="highCount">—</strong><small>Detailed opportunities</small></button>
+ <button class="stat" id="statShortlist"><span>My shortlist</span><strong id="shortCount">0</strong><small>Saved to this browser</small></button>
+ <button class="stat" id="statProgress"><span>In preparation</span><strong id="progressCount">0</strong><small>Application pipeline</small></button>
+</section>
+<section class="time-panel" aria-label="Filter by deadline">
+ <div class="panel-heading"><div><h2>Deadline timeline</h2><p id="calendarHint">Select a year or month to filter all calls.</p></div><div class="calendar-controls"><label class="sr-only" for="calendarYear">Calendar year</label><select id="calendarYear" aria-label="Calendar year"></select><button id="clearMonth" class="btn text-button">All months</button><button id="undatedBtn" class="btn subtle" type="button" aria-pressed="false">Rolling / TBA</button></div></div>
+ <div class="month-chart" id="monthChart"></div>
+ <div class="next-deadline" id="nextDeadline"></div>
+</section>
+<section class="workspace" aria-label="Funding opportunities">
+ <nav class="tabs" id="tabs" aria-label="Funding sections"></nav>
+ <div class="results-bar">
+  <div><h2 id="viewTitle">All funding opportunities</h2><p id="viewCaption">Dated deadlines, rolling and recurring opportunities.</p></div>
+  <div class="export-actions"><button class="btn subtle" id="csvBtn">Export CSV</button><button class="btn subtle" id="printBtn">Print</button></div>
+ </div>
+ <div class="controls"><div class="search-wrap"><span aria-hidden="true" class="search-icon">⌕</span><input id="search" type="search" placeholder="Search calls, topic IDs or keywords" aria-label="Search funding opportunities"></div><label class="sr-only" for="fitFilter">Research fit</label><select id="fitFilter"><option value="">All fit ratings</option><option>High</option><option>Med</option><option>Low</option></select><label class="sr-only" for="typeFilter">Action or funding type</label><select id="typeFilter" aria-label="Filter by action or funding type"><option value="">All funding types</option></select><label class="sr-only" for="statusFilter">Application status</label><select id="statusFilter"><option value="">All application stages</option><option>Not started</option><option>Considering</option><option>In preparation</option><option>Submitted</option><option>Awarded</option><option>Not pursuing</option></select><label class="sr-only" for="sortFilter">Sort by</label><select id="sortFilter"><option value="date">Deadline</option><option value="fit">Research fit</option><option value="title">Call name</option></select></div>
+ <div class="table-info"><span id="resultsCount" aria-live="polite"></span><span class="legend" role="group" aria-label="Filter by research fit"><button type="button" id="filterHigh" class="fit fit-filter high" aria-pressed="false" title="Filter high-fit opportunities">High</button><button type="button" id="filterMed" class="fit fit-filter med" aria-pressed="false" title="Filter medium-fit opportunities">Med</button><button type="button" id="filterLow" class="fit fit-filter low" aria-pressed="false" title="Filter low-fit opportunities">Low</button><span>Research fit, not eligibility</span></span></div>
+ <div class="table-scroll"><table><thead><tr><th class="save-col"><span class="sr-only">Shortlist</span></th><th>Call / topic</th><th>Deadline</th><th>Fit</th><th>Application stage</th><th><span class="sr-only">Details</span></th></tr></thead><tbody id="results"></tbody></table></div>
+ <div id="empty" class="empty" hidden><h3>No matching opportunities</h3><p>Change your search or filters to see more calls.</p><button class="btn subtle" id="resetBtn">Reset filters</button></div>
+ <div class="pager" id="pager"></div>
+</section>
+<footer><span>COINLab · Personal funding plan</span><span>Notes and stages are stored in this browser. Export a backup before switching devices.</span></footer>
+</main>
+<dialog id="detailDialog" aria-labelledby="detailTitle"><form method="dialog" class="dialog-shell">
+<div class="dialog-header"><div><div class="eyebrow" id="detailSection"></div><h2 id="detailTitle"></h2></div><button class="close" value="cancel" aria-label="Close">×</button></div>
+<div class="dialog-body"><div class="detail-grid"><div><span>Deadline</span><strong id="detailDeadline"></strong></div><div><span>Action / funding type</span><strong id="detailType"></strong></div><div><span>Budget</span><strong id="detailBudget"></strong></div><div><span>Original COINLab fit</span><strong id="detailFit"></strong></div></div><div class="description"><h3>Research fit and application conditions</h3><p id="detailDescription"></p></div><div class="source-row"><a id="detailSource" class="btn subtle" href="#" target="_blank" rel="noopener noreferrer">Official funding source</a><button type="button" class="btn subtle" id="detailStar">Add to shortlist</button></div><div id="recurringDetails" class="recurring-details" hidden></div><hr><h3>My application</h3><div class="form-grid"><label>Stage<select id="detailStatus"></select></label><label>My fit rating<select id="detailMyFit"><option value="">Use original rating</option><option>High</option><option>Med</option><option>Low</option></select></label><label class="wide">Notes / next steps<textarea id="detailNotes" rows="5" placeholder="Partners, internal deadlines, proposal ideas …"></textarea></label></div></div>
+<div class="dialog-footer"><button type="button" class="btn danger" id="deleteCustom" hidden>Delete my call</button><button class="btn subtle" value="cancel">Cancel</button><button type="button" class="btn primary" id="saveDetail">Save changes</button></div>
+</form></dialog>
+<dialog id="addDialog" aria-labelledby="addTitle"><form id="addForm" class="dialog-shell"><div class="dialog-header"><div><div class="eyebrow">My workspace</div><h2 id="addTitle">Add a funding call</h2></div><button type="button" class="close" id="addClose" aria-label="Close">×</button></div><div class="dialog-body form-grid"><label class="wide">Call title<input name="title" required maxlength="250"></label><label>Funding area<select name="group"><option>Ireland</option><option>SNS JU</option><option>Cluster 3</option><option>Cluster 4</option><option>International</option><option>Industry</option><option>Other</option></select></label><label>Research fit<select name="fit"><option>High</option><option selected>Med</option><option>Low</option></select></label><label>Exact deadline (optional)<input name="date" type="date"></label><label>Deadline note<input name="deadline" placeholder="e.g. TBA or rolling"></label><label class="wide">Budget<input name="budget" placeholder="e.g. €250K"></label><label class="wide">Official source URL<input name="url" type="url" placeholder="https://"></label><label class="wide">Fit / conditions<textarea name="description" rows="3"></textarea></label></div><div class="dialog-footer"><button type="button" id="addCancel" class="btn subtle">Cancel</button><button class="btn primary">Add funding call</button></div></form></dialog>
+<dialog id="backupDialog" aria-labelledby="backupTitle"><div class="dialog-shell"><div class="dialog-header"><div><div class="eyebrow">Data management</div><h2 id="backupTitle">Backup your tracker</h2></div><button class="close" id="backupClose" aria-label="Close">×</button></div><div class="dialog-body"><p>Download your custom calls, shortlist, notes and application stages. The original catalogue is included on this site; it is not overwritten by your notes.</p><p class="muted">Importing a backup replaces the local tracker data in this browser.</p><div class="source-row"><button id="downloadBackup" class="btn primary">Download backup</button><button id="uploadBackup" class="btn subtle">Import backup</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div></div></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body></html>
