@@ -1185,6 +1185,25 @@ div#layout-content-container {
 	text-align: left;            /* justified text leaves big gaps in narrow columns */
 }
 
+/* People page: subtle separators between profiles */
+.people > div#text-img-container,
+.people > div.person-text-only {
+    padding: 14px 0;
+    margin: 0;
+}
+
+/* Insert a divider between consecutive profiles */
+.people > :is(#text-img-container, .person-text-only)
+        ~ :is(#text-img-container, .person-text-only) {
+    border-top: 1px solid #e0e3e6;
+}
+
+/* Dark mode */
+html[data-theme="dark"] .people >
+    :is(#text-img-container, .person-text-only)
+    ~ :is(#text-img-container, .person-text-only) {
+    border-top-color: #30363d;
+}
 
 
 /* ===== Profile icons (Google Scholar, ResearchGate, LinkedIn, ORCID, Scopus, Web of Science) =====
