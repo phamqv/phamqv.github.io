@@ -340,19 +340,22 @@ details > summary:hover { color: var(--blue-deep); }
 .news details { margin-top: 6px; }
 .title, .hl { color: var(--blue); }
 .hl { font-weight: 700; }
-.term, .role-tag {
+/* Teaching: semester and role pills (same look as the PDF / Code pills on Publications) */
+.term, .role-tag, .teaching.role {
 	display: inline-block;
 	margin-left: 6px;
-	padding: 0 8px;
-	border: 1px solid var(--line);
+	padding: 0 9px;
+	border: 1px solid #B9D4EC;
 	border-radius: 999px;
+	background: #F4F9FD;
 	font-family: var(--sans);
 	font-size: 13px;
-	line-height: 1.7;
-	color: var(--grey);
+	line-height: 1.75;
+	color: #3D5A78;            /* slate blue: not a link, so not the link blue */
 	white-space: nowrap;
 	vertical-align: 1px;
 }
+html[data-theme="dark"] .term, html[data-theme="dark"] .role-tag, html[data-theme="dark"] .teaching.role { background: #102B45; border-color: #2B4C6E; color: #B8CCE0; }
 
 /* ---------- Photo blocks (people, grants: jemdoc img_left) ---------- */
 .media { display: flex; gap: 20px; align-items: flex-start; margin: 0 0 24px; }
@@ -468,10 +471,10 @@ a.gantt-row:hover .gantt-name { color: var(--blue); }
 .notice p { max-width: none !important; }
 /* Note at the top of Selected Publications */
 /* Selected Publications note (box) */
-.sel-note { margin: 0 0 1.8em; padding: 16px 20px; background: var(--paper); border: 1px solid rgba(0, 104, 184, .45); border-radius: 4px; }
+.sel-note { margin: 0 0 1.8em; padding: 16px 20px; background: #F4F9FD; border: 1px solid #B9D4EC; border-radius: 4px; }   /* same colours as the pills */
 /* Selected Publications note (text size) */
 #layout-content .sel-note p { margin: 0; max-width: none; font-size: 15px; line-height: 1.6; color: var(--ink); }   /* text size of this block */
-html[data-theme="dark"] .sel-note { border-color: rgba(90, 166, 230, .5); }
+html[data-theme="dark"] .sel-note { background: #102B45; border-color: #2B4C6E; }
 
 /* ---------- Publication tools ---------- */
 .pubview {
