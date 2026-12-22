@@ -2,6 +2,7 @@
    CONTENTS of theme.js
    (Ctrl+F the text in quotes to jump to a section)
 
+    0. Navigation (current page, phone menu), e-mail links ... "Navigation: mark the current page"
     1. Dark mode: pick auto/light/dark before drawing ...... "Dark mode: decide before"
          change the default mode here ....................... "DEFAULT_MODE ="
     2. Counts in toggles, hover names for profile icons .... "details > summary .count"
@@ -16,7 +17,6 @@
          Selected / Full List switch ........................ "Selected / Full list switch"
     6. Site-wide search (tcd.ie style) ..................... "Site search, in the style"
          magnifier button ................................... "----- The button -----"
-         where the button sits (desktop / mobile) ........... "function anchor()"
          drop-down search bar ............................... "The search bar (drops down"
          which pages are searched (menu links) .............. "Pages to search"
          reading the pages .................................. "function load()"
@@ -25,7 +25,7 @@
          keyboard: arrows, Page Up/Down, Esc, "/" ........... "anywhere to open the search"
    ===================================================================== */
 
-/* theme.js version 2026-12-08 (selected / full publications) */
+/* theme.js version 2026-12-22 (new site design with the COINLab identity) */
 /* Classic look only (no Trinity style, no switch button).
    Helpers used by the pages:
    - live counts in toggles, e.g. "Show <span class="count"></span> publications"
@@ -87,6 +87,37 @@
 	};
 })();
 document.addEventListener('DOMContentLoaded', function () {
+	// ---------- Navigation: mark the current page, open/close the menu on small screens ----------
+	(function () {
+		var nav = document.getElementById('layout-menu');
+		if (!nav) return;
+		var here = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+		var links = nav.querySelectorAll('.nav-links a');
+		for (var i = 0; i < links.length; i++) {
+			if ((links[i].getAttribute('href') || '').toLowerCase() === here) links[i].setAttribute('aria-current', 'page');
+		}
+		var tog = nav.querySelector('.nav-toggle');
+		if (!tog) return;
+		tog.addEventListener('click', function () {
+			var open = !nav.classList.contains('open');
+			nav.classList.toggle('open', open);
+			tog.setAttribute('aria-expanded', open ? 'true' : 'false');
+		});
+		document.addEventListener('keydown', function (e) {
+			if (e.key === 'Escape' && nav.classList.contains('open')) { nav.classList.remove('open'); tog.setAttribute('aria-expanded', 'false'); tog.focus(); }
+		});
+	})();
+
+	// ---------- E-mail links: written as <a class="email" data-u="viet.pham" data-d="tcd.ie"></a>, built here to keep spam bots out ----------
+	(function () {
+		var mails = document.querySelectorAll('a.email[data-u][data-d]');
+		for (var i = 0; i < mails.length; i++) {
+			var addr = mails[i].getAttribute('data-u') + '@' + mails[i].getAttribute('data-d');
+			mails[i].href = 'mailto:' + addr;
+			if (!mails[i].textContent.trim()) mails[i].textContent = addr;
+		}
+	})();
+
 	var counters = document.querySelectorAll('details > summary .count');
 	for (var i = 0; i < counters.length; i++) {
 		var details = counters[i].parentNode.parentNode;
@@ -242,7 +273,8 @@ document.addEventListener('DOMContentLoaded', function () {
 		var title = document.querySelector('#toptitle h1');
 		var toggle = null;
 		if (title) {
-			title.parentNode.parentNode.insertBefore(box, title.parentNode.nextSibling);
+			var host = document.querySelector('#layout-content .wrap') || sections[0].parentNode;
+			host.insertBefore(box, host.firstChild);
 			box.hidden = true;
 			box.id = 'pubsearch-box';
 			toggle = document.createElement('button');
@@ -304,7 +336,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			if (links.length) {
 				jump.textContent = 'Jump to: ';
 				links.forEach(function (l, i) {
-					if (i) jump.appendChild(document.createTextNode(' | '));
+					if (i) jump.appendChild(document.createTextNode(' '));
 					var a = document.createElement('a');
 					a.href = '#' + l.id;
 					a.textContent = l.label;
@@ -318,7 +350,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		// Topic of a paper: {{<span class="sel" data-topic="Machine Unlearning"></span>}} in publication.jemdoc;
 		// for two topics: data-topic="Federated Learning; Machine Unlearning" (the paper is listed under both).
 		// Order of the topic headings (a topic not listed here comes after these, in page order):
-		var SEL_TOPICS = ['Machine Unlearning', 'Federated Learning & Multi-Agent Systems', 'Edge Computing', 'Network AI & Security'];
+		var SEL_TOPICS = ['Federated Learning & Multi-Agent Systems', 'Machine Unlearning', 'Edge Computing', 'Network AI & Security'];
 		var selBox = null, selGroups = [];
 		if (hasSel) {
 			var chosen = items.filter(function (it) { return it.sel; });
@@ -540,42 +572,9 @@ document.addEventListener('DOMContentLoaded', function () {
 		btn.title = 'Search this site (press /)';
 		btn.setAttribute('aria-label', 'Search this site');
 		btn.innerHTML = ICON;
-		document.body.appendChild(btn);
-
-		// The first thing in the menu: a heading, or a link such as "Home".
-		var firstEntry = null;
-		var entries = menu.querySelectorAll('.menu-category, .menu-item a');
-		for (var f = 0; f < entries.length; f++) {
-			if (/closebtn/.test(entries[f].className) || !entries[f].textContent.trim()) continue;
-			firstEntry = entries[f];
-			break;
-		}
-
-		// Desktop: right after that first entry ("Home  [Q]"), so it never covers text.
-		// Narrow screens: just left of the menu button.
-		function anchor() {
-			var opener = document.querySelector('.openbtn');
-			var narrow = !firstEntry || window.innerWidth <= 1200 || menu.getBoundingClientRect().width < 50;
-			btn.classList.toggle('narrow', narrow);
-			btn.classList.toggle('in-menu', !narrow);
-			if (narrow) {
-				if (btn.parentNode !== document.body) document.body.appendChild(btn);
-				var orr = opener && opener.offsetWidth ? opener.getBoundingClientRect() : { left: window.innerWidth - 54, top: 10, height: 42 };
-				btn.style.right = (window.innerWidth - orr.left + 8) + 'px';
-				btn.style.top = (orr.top + (orr.height - btn.offsetHeight) / 2) + 'px';
-			} else {
-				// A link gets the icon after it (not inside it); a heading gets it inside.
-				if (firstEntry.tagName === 'A') {
-					if (btn.previousSibling !== firstEntry) firstEntry.parentNode.insertBefore(btn, firstEntry.nextSibling);
-				} else if (btn.parentNode !== firstEntry) {
-					firstEntry.appendChild(btn);
-				}
-				btn.style.right = btn.style.top = btn.style.left = '';
-			}
-		}
-		anchor();
-		window.addEventListener('resize', anchor);
-		window.addEventListener('load', anchor);
+		// The magnifier sits in the navigation bar (or at the top right if the bar has no slot)
+		var slot = document.getElementById('ss-slot');
+		(slot || document.body).appendChild(btn);
 
 		// ----- The search bar (drops down from the top) -----
 		var bar = document.createElement('div');
