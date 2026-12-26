@@ -751,3 +751,9 @@ html[data-theme="dark"] .term, html[data-theme="dark"] .role-tag, html[data-them
 html[data-theme="dark"] .res a, html[data-theme="dark"] .sel-note, html[data-theme="dark"] .poster-card { background: #1C1F24; border-color: #2E333A; }
 html[data-theme="dark"] .coinlab-themes { --tile: #1C1F24; --tile-line: #2E333A; }
 html[data-theme="dark"] .note.invited { background: #1F2A36; }
+/* Accessibility: links in running text are underlined, so they don't rely on colour alone (WCAG 1.4.1) */
+#layout-content :is(p, li, td, dd) a:not(.btn):not(.pc-btn):not(.chip) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); }
+#layout-content :is(p, li, td, dd) a:not(.btn):not(.pc-btn):not(.chip):hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+#layout-content .jump a, #layout-content .res a { text-decoration: none; }
+/* Accessibility: keyboard focus ring is white on the blue menu bar, banners and footer (WCAG 2.4.7) */
+#layout-menu :focus-visible, .hero :focus-visible, .page-head :focus-visible, #footer :focus-visible { outline-color: #FFFFFF; }
