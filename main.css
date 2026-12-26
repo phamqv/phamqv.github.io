@@ -36,6 +36,7 @@
 @font-face { font-family: "Source Sans 3"; font-style: italic; font-weight: 200 900; font-display: swap; src: url("fonts/source-sans-3-latin-wght-italic.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 
 /* ---------- Design tokens (taken from the COINLab logo) ---------- */
+/* COINLab poster card, coinlab page: full width */
 :root {
 	--blue: #0068B8;          /* COINLab blue (logo): links and accents */
 	--blue-deep: #00539A;     /* hover / pressed */
@@ -729,3 +730,24 @@ html[data-theme="dark"] .f-international { background: #E0B65A; }
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
 }
+
+
+/* Dark mode: neutral near-black instead of navy */
+html[data-theme="dark"] {
+	--paper: #121417;      /* page background */
+	--mist: #1C1F24;       /* boxes, side panels */
+	--line: #2E333A;       /* dividers, borders */
+	--bar: #1A1D22;        /* menu bar, home banner and page headers: charcoal */
+	--bar-dark: #2E333A;
+	--navy-2: #1A1D22;     /* footer */
+	--grey: #A0A7B0;
+	--ink: #E2E5E9;
+}
+html[data-theme="dark"] .hero, html[data-theme="dark"] .page-head { border-bottom: 3px solid #0B6FBF; }   /* Trinity blue accent line */
+html[data-theme="dark"] .hero .wave { opacity: .8; }
+html[data-theme="dark"] .btn.primary { background: #5AA6E6; color: #0E1114 !important; }
+html[data-theme="dark"] .btn.primary:hover { background: #84BEEE; }
+html[data-theme="dark"] .term, html[data-theme="dark"] .role-tag, html[data-theme="dark"] .teaching.role,
+html[data-theme="dark"] .res a, html[data-theme="dark"] .sel-note, html[data-theme="dark"] .poster-card { background: #1C1F24; border-color: #2E333A; }
+html[data-theme="dark"] .coinlab-themes { --tile: #1C1F24; --tile-line: #2E333A; }
+html[data-theme="dark"] .note.invited { background: #1F2A36; }
