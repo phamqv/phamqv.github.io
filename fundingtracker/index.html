@@ -3,13 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>COINLab | Funding Tracker</title>
-<meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Personal research funding dashboard for COINLab.">
 <link rel="stylesheet" href="style.css">
 <script src="data.js" defer></script><script src="app.js" defer></script>
 </head>
 <body>
-<header class="topbar"><div class="brand"><div class="brandmark" aria-hidden="true">C</div><div><div class="brandname">COINLab</div><div class="brand-sub">Research funding</div></div></div><div class="top-actions"><span class="private"><span class="private-dot"></span> Browser-local notes</span><button class="btn subtle" id="backupBtn">Backup</button><button class="btn primary" id="addBtn">＋ Add call</button></div></header>
+<header class="topbar"><div class="brand"><div class="brandmark" aria-hidden="true">C</div><div><div class="brandname">COINLab</div><div class="brand-sub">Research funding</div></div></div><div class="top-actions"><span class="private"><span class="private-dot"></span> Personal workspace</span><button class="btn subtle" id="backupBtn">Backup</button><button class="btn primary" id="addBtn">＋ Add call</button></div></header>
 <main>
 <section class="intro"><div><p class="eyebrow">Dr Viet Quoc Pham · Trinity College Dublin</p><h1>Funding tracker</h1><p class="sub">Plan applications, review research fit and keep track of your shortlist.</p></div></section>
 <section class="summary" aria-label="Funding overview">
@@ -35,7 +34,7 @@
  <div id="empty" class="empty" hidden><h3>No matching opportunities</h3><p>Change your search or filters to see more calls.</p><button class="btn subtle" id="resetBtn">Reset filters</button></div>
  <div class="pager" id="pager"></div>
 </section>
-<footer><span>COINLab · designed by <a href="../index.html">Viet Quoc Pham</a> for personal funding plan</span><span>Notes and stages are stored in this browser. Export a backup before switching devices.</span></footer>
+<footer><span>COINLab · designed by <a href="https://phamqv.github.io/index.html">Viet Quoc Pham</a> for personal funding plan</span><span>Notes and stages are stored in this browser. Export a backup before switching devices.</span></footer>
 </main>
 <dialog id="detailDialog" aria-labelledby="detailTitle"><form method="dialog" class="dialog-shell">
 <div class="dialog-header"><div><div class="eyebrow" id="detailSection"></div><h2 id="detailTitle"></h2></div><button class="close" value="cancel" aria-label="Close">×</button></div>
